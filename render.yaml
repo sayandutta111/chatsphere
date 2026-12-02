@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: chatsphere-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: chatsphere-redis
+          property: connectionString
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+
+  - type: keyvalue
+    name: chatsphere-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
