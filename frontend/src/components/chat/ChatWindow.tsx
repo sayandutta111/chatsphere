@@ -126,6 +126,8 @@ export default function ChatWindow({ conversation, onBack }: Props) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const emojiPickerRef = useRef<HTMLDivElement>(null);
+  const emojiButtonRef = useRef<HTMLButtonElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingEmitRef = useRef<number>(0);
   const skipNextAutoScrollRef = useRef(false);
@@ -233,6 +235,38 @@ export default function ChatWindow({ conversation, onBack }: Props) {
     }
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
+
+  useEffect(() => {
+    if (!showEmojiPicker) return;
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (
+        emojiPickerRef.current?.contains(target) ||
+        emojiButtonRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setShowEmojiPicker(false);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowEmojiPicker(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showEmojiPicker]);
 
   const handleLoadOlder = async () => {
     if (loadingMore || !hasMore) return;
@@ -706,7 +740,10 @@ export default function ChatWindow({ conversation, onBack }: Props) {
         className="relative border-t border-white/10 p-4 sm:px-6"
       >
         {showEmojiPicker && (
-          <div className="absolute bottom-20 right-6 z-20 flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-[#141829] p-3 shadow-2xl">
+          <div
+            ref={emojiPickerRef}
+            className="absolute bottom-20 right-6 z-20 flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-[#141829] p-3 shadow-2xl"
+          >
             {QUICK_EMOJIS.map((emoji) => (
               <button
                 key={emoji}
@@ -753,6 +790,7 @@ export default function ChatWindow({ conversation, onBack }: Props) {
           />
 
           <button
+            ref={emojiButtonRef}
             type="button"
             onClick={() => setShowEmojiPicker((prev) => !prev)}
             title="Insert emoji"
