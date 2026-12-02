@@ -7,6 +7,7 @@ interface UiState {
   isGroupInfoOpen: boolean;
   enterToSend: boolean;
   compactMessages: boolean;
+  soundEnabled: boolean;
 
   setActiveNavTab: (tab: "all" | "groups") => void;
   openNewChatModal: (mode?: "direct" | "group") => void;
@@ -14,6 +15,7 @@ interface UiState {
   setGroupInfoOpen: (open: boolean) => void;
   setEnterToSend: (value: boolean) => void;
   setCompactMessages: (value: boolean) => void;
+  setSoundEnabled: (value: boolean) => void;
   reset: () => void;
 }
 
@@ -24,6 +26,7 @@ export const useUiStore = create<UiState>((set) => ({
   isGroupInfoOpen: false,
   enterToSend: true,
   compactMessages: false,
+  soundEnabled: true,
 
   setActiveNavTab: (activeNavTab) => set({ activeNavTab }),
   openNewChatModal: (mode = "direct") =>
@@ -32,6 +35,7 @@ export const useUiStore = create<UiState>((set) => ({
   setGroupInfoOpen: (isGroupInfoOpen) => set({ isGroupInfoOpen }),
   setEnterToSend: (enterToSend) => set({ enterToSend }),
   setCompactMessages: (compactMessages) => set({ compactMessages }),
+  setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
   reset: () =>
     set({
       activeNavTab: "all",

@@ -20,12 +20,28 @@ export default function ChatDashboard() {
     requireAuth: true,
   });
 
+  const conversations = useChatStore((state) => state.conversations);
   const selectedConversation = useChatStore(
     (state) => state.selectedConversation,
   );
   const isGroupInfoOpen = useUiStore((state) => state.isGroupInfoOpen);
 
   useGlobalChatSocket(isAuthenticated);
+
+  useEffect(() => {
+    const totalUnread = conversations.reduce(
+      (sum, conv) => sum + (conv.unreadCount || 0),
+      0,
+    );
+    document.title =
+      totalUnread > 0
+        ? `(${totalUnread}) ChatSphere | Modern Messaging`
+        : "ChatSphere | Modern Messaging";
+
+    return () => {
+      document.title = "ChatSphere | Modern Messaging";
+    };
+  }, [conversations]);
 
   const loadConversations = useCallback(async () => {
     const store = useChatStore.getState();

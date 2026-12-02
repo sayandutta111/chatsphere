@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { playNotificationChime } from "@/lib/notifications";
 import { getConversations } from "@/services/chatService";
 import { getMessages } from "@/services/messageService";
 import { connectSocket, getOrCreateSocket } from "@/services/socket";
@@ -11,6 +12,7 @@ import {
 } from "@/store/chatStore";
 import { usePresenceStore } from "@/store/presenceStore";
 import { toast } from "@/store/toastStore";
+import { useUiStore } from "@/store/uiStore";
 import type { Conversation, LastMessageSummary } from "@/types/conversation";
 import type { ChatMessage } from "@/types/message";
 
@@ -129,26 +131,69 @@ export function useGlobalChatSocket(enabled: boolean) {
 
     const onNewMessage = async (message: ChatMessage) => {
       const store = useChatStore.getState();
-      const exists = store.conversations.some(
+      const existingConv = store.conversations.find(
         (c) => c._id === message.conversation,
       );
+      const isDuplicateMessage =
+        existingConv?.lastMessage?._id === message._id ||
+        store.messages.some((m) => m._id === message._id);
 
       store.addMessage(message, currentUserId);
 
-      if (!exists) {
+      let targetConv = existingConv;
+      if (!existingConv) {
         try {
           const fresh = await getConversations();
           useChatStore.getState().setConversations(fresh);
+          targetConv = fresh.find((c) => c._id === message.conversation);
         } catch (err) {
           console.error("Failed to sync new conversation:", err);
         }
       }
 
-      if (getSenderId(message.sender) !== currentUserId) {
+      const senderId = getSenderId(message.sender);
+      if (senderId !== currentUserId) {
         socket.emit("message_delivered", {
           conversationId: message.conversation,
           messageId: message._id,
         });
+
+        const isViewingConversation =
+          store.selectedConversation?._id === message.conversation &&
+          !document.hidden;
+
+        if (!isViewingConversation && !isDuplicateMessage) {
+          const senderName =
+            typeof message.sender === "string"
+              ? targetConv?.participants.find((p) => p._id === senderId)?.name ||
+                "New message"
+              : message.sender.name;
+
+          const title =
+            targetConv?.type === "group" && targetConv.groupName
+              ? `${senderName} in ${targetConv.groupName}`
+              : senderName;
+
+          const preview =
+            message.messageType === "image"
+              ? message.content || "Sent a photo"
+              : message.messageType === "file"
+                ? message.attachment?.fileName || "Sent an attachment"
+                : message.content;
+
+          if (useUiStore.getState().soundEnabled) {
+            playNotificationChime();
+          }
+
+          toast.info(title, preview, {
+            onClick: () => {
+              if (targetConv) {
+                useUiStore.getState().setGroupInfoOpen(false);
+                useChatStore.getState().selectConversation(targetConv);
+              }
+            },
+          });
+        }
       }
     };
 

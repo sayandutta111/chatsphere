@@ -39,12 +39,21 @@ export default function Toaster() {
       {toasts.map((item) => {
         const config = STYLE_BY_TYPE[item.type];
         const Icon = config.icon;
+        const isClickable = typeof item.onClick === "function";
 
         return (
           <div
             key={item.id}
             role={item.type === "error" ? "alert" : "status"}
-            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border ${config.border} bg-[#141829]/95 p-3.5 text-white shadow-2xl shadow-black/50 backdrop-blur-xl transition-all`}
+            onClick={() => {
+              if (item.onClick) {
+                item.onClick();
+                removeToast(item.id);
+              }
+            }}
+            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border ${config.border} bg-[#141829]/95 p-3.5 text-white shadow-2xl shadow-black/50 backdrop-blur-xl transition-all ${
+              isClickable ? "cursor-pointer hover:border-violet-400/60" : ""
+            }`}
           >
             <div
               className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${config.iconWrap}`}
@@ -53,9 +62,11 @@ export default function Toaster() {
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-white">{item.title}</p>
+              <p className="truncate text-sm font-semibold text-white">
+                {item.title}
+              </p>
               {item.description && (
-                <p className="mt-0.5 text-xs leading-5 text-slate-300">
+                <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-300">
                   {item.description}
                 </p>
               )}
@@ -63,7 +74,10 @@ export default function Toaster() {
 
             <button
               type="button"
-              onClick={() => removeToast(item.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                removeToast(item.id);
+              }}
               aria-label="Dismiss notification"
               className="rounded-lg p-1 text-slate-400 transition hover:bg-white/5 hover:text-white"
             >

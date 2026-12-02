@@ -50,8 +50,10 @@ function ProfileSettingsContent({ user }: { user: User }) {
   const clearUser = useAuthStore((state) => state.logout);
   const enterToSend = useUiStore((state) => state.enterToSend);
   const compactMessages = useUiStore((state) => state.compactMessages);
+  const soundEnabled = useUiStore((state) => state.soundEnabled);
   const setEnterToSend = useUiStore((state) => state.setEnterToSend);
   const setCompactMessages = useUiStore((state) => state.setCompactMessages);
+  const setSoundEnabled = useUiStore((state) => state.setSoundEnabled);
 
   const [name, setName] = useState(user.name || "");
   const [bio, setBio] = useState(user.bio || "");
@@ -333,6 +335,23 @@ function ProfileSettingsContent({ user }: { user: User }) {
                   type="checkbox"
                   checked={compactMessages}
                   onChange={(e) => setCompactMessages(e.target.checked)}
+                  className="h-4 w-4 accent-violet-600"
+                />
+              </label>
+
+              <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-white/5 bg-[#0E1220]/70 p-4">
+                <div>
+                  <p className="text-sm font-medium text-white">
+                    Notification sounds
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Play a subtle chime when messages arrive in other chats
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={soundEnabled}
+                  onChange={(e) => setSoundEnabled(e.target.checked)}
                   className="h-4 w-4 accent-violet-600"
                 />
               </label>

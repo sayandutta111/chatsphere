@@ -7,6 +7,12 @@ export interface ToastItem {
   type: ToastType;
   title: string;
   description?: string;
+  onClick?: () => void;
+}
+
+interface ToastOptions {
+  duration?: number;
+  onClick?: () => void;
 }
 
 interface ToastState {
@@ -47,28 +53,58 @@ export const useToastStore = create<ToastState>((set) => ({
     })),
 }));
 
+function normalizeOptions(
+  durationOrOptions?: number | ToastOptions,
+): ToastOptions {
+  if (typeof durationOrOptions === "number") {
+    return { duration: durationOrOptions };
+  }
+  return durationOrOptions || {};
+}
+
 export const toast = {
-  success: (title: string, description?: string, duration?: number) =>
-    useToastStore.getState().addToast({
+  success: (
+    title: string,
+    description?: string,
+    durationOrOptions?: number | ToastOptions,
+  ) => {
+    const opts = normalizeOptions(durationOrOptions);
+    return useToastStore.getState().addToast({
       type: "success",
       title,
       description,
-      duration,
-    }),
+      duration: opts.duration,
+      onClick: opts.onClick,
+    });
+  },
 
-  error: (title: string, description?: string, duration?: number) =>
-    useToastStore.getState().addToast({
+  error: (
+    title: string,
+    description?: string,
+    durationOrOptions?: number | ToastOptions,
+  ) => {
+    const opts = normalizeOptions(durationOrOptions);
+    return useToastStore.getState().addToast({
       type: "error",
       title,
       description,
-      duration: duration ?? 4500,
-    }),
+      duration: opts.duration ?? 4500,
+      onClick: opts.onClick,
+    });
+  },
 
-  info: (title: string, description?: string, duration?: number) =>
-    useToastStore.getState().addToast({
+  info: (
+    title: string,
+    description?: string,
+    durationOrOptions?: number | ToastOptions,
+  ) => {
+    const opts = normalizeOptions(durationOrOptions);
+    return useToastStore.getState().addToast({
       type: "info",
       title,
       description,
-      duration,
-    }),
+      duration: opts.duration,
+      onClick: opts.onClick,
+    });
+  },
 };
